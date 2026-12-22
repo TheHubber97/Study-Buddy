@@ -1,0 +1,3246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyBuddy — Online Peer Learning</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+        :root {
+            --primary: #6C5CE7;
+            --primary-light: #A29BFE;
+            --primary-dark: #5646D6;
+            --secondary: #00CEC9;
+            --accent: #FD79A8;
+            --amber: #FDCB6E;
+            --success: #00B894;
+            --danger: #EF4444;
+            --bg-dark: #0A0B14;
+            --bg-surface: #121424;
+            --bg-elevated: #191C32;
+            --text-primary: #F8FAFC;
+            --text-secondary: #A5ACC4;
+            --text-muted: #6E7694;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.15);
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --shadow-glow: 0 10px 32px rgba(108, 92, 231, 0.28);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* Subtle Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.11;
+        }
+        .ambient-orb.one { width: 540px; height: 540px; background: var(--primary); top: -180px; left: -120px; }
+        .ambient-orb.two { width: 480px; height: 480px; background: var(--secondary); bottom: -160px; right: -100px; }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            height: 72px;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 11, 20, 0.86);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: #fff;
+            box-shadow: var(--shadow-glow);
+        }
+        .brand-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 11px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: var(--shadow-glow);
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 34px rgba(108, 92, 231, 0.42);
+        }
+        .btn-outline {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--border-strong);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #00997A);
+            color: #fff;
+        }
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            border-radius: 9px;
+        }
+
+        .user-pill {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 14px 5px 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .user-pill-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+        .user-pill-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Main Layout */
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+            padding-top: 72px;
+        }
+        .page {
+            display: none;
+            animation: pageFade 0.28s ease;
+        }
+        .page.active { display: block; }
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 72px 0 56px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 48px;
+            align-items: center;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(0, 184, 148, 0.1);
+            border: 1px solid rgba(0, 184, 148, 0.25);
+            color: #34D399;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 22px;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 8px #10B981;
+        }
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3.5rem;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 18px;
+        }
+        .gradient-span {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-lead {
+            font-size: 1.08rem;
+            color: var(--text-secondary);
+            max-width: 540px;
+            margin-bottom: 28px;
+            line-height: 1.65;
+        }
+
+        /* Quick Subject Search Bar */
+        .hero-search {
+            display: flex;
+            gap: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            padding: 8px;
+            border-radius: 14px;
+            max-width: 540px;
+            margin-bottom: 28px;
+        }
+        .hero-search input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            font-family: inherit;
+        }
+        .hero-search input::placeholder { color: var(--text-muted); }
+
+        .subject-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .subject-pills span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-right: 4px;
+        }
+        .chip-btn {
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .chip-btn:hover {
+            border-color: var(--primary-light);
+            color: var(--text-primary);
+        }
+
+        /* Right Hero Preview Panel */
+        .hero-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        }
+        .panel-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 16px;
+        }
+        .rec-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #F87171;
+            background: rgba(239, 68, 68, 0.12);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .rec-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: #EF4444;
+        }
+        .mini-tutor-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 14px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 13px;
+            margin-bottom: 11px;
+        }
+        .mini-tutor-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .avatar-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .mini-name { font-size: 0.9rem; font-weight: 600; }
+        .mini-meta { font-size: 0.76rem; color: var(--text-muted); }
+
+        .ai-note-preview {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 13px;
+            background: rgba(108, 92, 231, 0.09);
+            border: 1px solid rgba(108, 92, 231, 0.25);
+        }
+        .ai-note-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--primary-light);
+            margin-bottom: 5px;
+        }
+        .ai-note-body {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* Sleek Native Sponsored Cards */
+        .sponsor-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 15px 22px;
+            border-radius: 15px;
+            background: linear-gradient(90deg, rgba(18, 20, 36, 0.95), rgba(25, 28, 50, 0.92));
+            border: 1px solid rgba(162, 155, 254, 0.18);
+            margin: 0 0 22px;
+            transition: border-color 0.2s ease;
+        }
+        .sponsor-banner:hover {
+            border-color: rgba(162, 155, 254, 0.38);
+        }
+        .sponsor-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .sponsor-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(108, 92, 231, 0.16);
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.84rem;
+            color: var(--primary-light);
+            flex-shrink: 0;
+        }
+        .sponsor-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--secondary);
+            background: rgba(0, 206, 201, 0.1);
+            padding: 2px 7px;
+            border-radius: 5px;
+            margin-right: 8px;
+        }
+        .sponsor-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .sponsor-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Section Generic */
+        .section {
+            padding: 56px 0;
+        }
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 32px;
+            gap: 20px;
+        }
+        .section-head.centered {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .eyebrow {
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--primary-light);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .section-sub {
+            color: var(--text-secondary);
+            font-size: 0.96rem;
+            max-width: 560px;
+            margin-top: 6px;
+        }
+
+        /* Feature Strip */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+        .feature-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .feature-card:hover {
+            border-color: rgba(108, 92, 231, 0.45);
+            transform: translateY(-3px);
+        }
+        .feature-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: rgba(108, 92, 231, 0.14);
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 14px;
+        }
+        .feature-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+        .feature-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Filter & Search Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 14px 18px;
+            border-radius: 15px;
+        }
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-pill {
+            padding: 7px 15px;
+            border-radius: 9px;
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.83rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .filter-pill:hover, .filter-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .search-inline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-inline input, .search-inline select {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 8px 13px;
+            color: var(--text-primary);
+            font-size: 0.84rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        /* Tutor Cards */
+        .tutors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        .tutor-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.22s ease;
+        }
+        .tutor-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+        }
+        .tutor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .tutor-person {
+            display: flex;
+            gap: 13px;
+            align-items: center;
+        }
+        .tutor-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #fff;
+            position: relative;
+        }
+        .online-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+            border: 2px solid var(--bg-surface);
+        }
+        .tutor-name {
+            font-size: 1.02rem;
+            font-weight: 600;
+        }
+        .badges-inline {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .badge-grade {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(108, 92, 231, 0.15);
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+        .badge-verified {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(0, 184, 148, 0.14);
+            color: #34D399;
+            font-weight: 600;
+        }
+        .rating-chip {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--amber);
+            background: rgba(253, 203, 110, 0.1);
+            padding: 4px 9px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .tutor-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .tag-item {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: var(--glass-bg);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+        .tutor-bio {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.55;
+        }
+        .tier-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 10px;
+            background: var(--bg-elevated);
+            border-radius: 11px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .tier-cell small {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+        .tier-cell strong {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+        }
+
+        /* Study Circles — small, parent-approved group study */
+        .circle-hero {
+            padding: 56px 0 18px;
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+        .circle-price-panel {
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.20), rgba(0, 206, 201, 0.12));
+            border: 1px solid rgba(162, 155, 254, 0.30);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+        .circle-price-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .circle-price-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            line-height: 1;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .circle-price-value span {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.76rem;
+            line-height: 1.35;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+        .circle-safety-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .circle-safety-item {
+            padding: 9px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.10);
+            background: rgba(10, 11, 20, 0.30);
+            color: var(--text-secondary);
+            text-align: center;
+            font-size: 0.72rem;
+            line-height: 1.35;
+        }
+        .circle-safety-item strong {
+            display: block;
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            margin-bottom: 2px;
+        }
+        .circle-trust-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 14px 16px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            margin: 14px 0 26px;
+        }
+        .circle-trust-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: var(--bg-elevated);
+        }
+        .circle-trust-chip b { color: #34D399; }
+        .circles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            padding-bottom: 58px;
+        }
+        .circle-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 21px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 345px;
+            transition: all 0.22s ease;
+        }
+        .circle-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0.72;
+        }
+        .circle-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(162, 155, 254, 0.6);
+            box-shadow: 0 16px 38px rgba(0,0,0,0.34);
+        }
+        .circle-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .circle-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: rgba(108, 92, 231, 0.18);
+            border: 1px solid rgba(162,155,254,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-light);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .circle-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.12rem;
+            line-height: 1.3;
+            margin-bottom: 5px;
+        }
+        .circle-school {
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            line-height: 1.45;
+            min-height: 34px;
+        }
+        .circle-meta-list {
+            list-style: none;
+            padding: 14px 0;
+            margin: 14px 0;
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .circle-meta-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 5px 0;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+        }
+        .circle-meta-list strong { color: var(--text-primary); font-weight: 600; text-align: right; }
+        .seat-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+        }
+        .seat-line strong { color: #34D399; }
+        .seat-meter {
+            height: 6px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: var(--bg-elevated);
+            margin-bottom: 13px;
+        }
+        .seat-meter span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        .circle-card-bottom { margin-top: auto; }
+        .circle-price-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+        .circle-price-line small { color: var(--text-muted); font-size: 0.72rem; }
+        .circle-price-line strong { font-family: 'Space Grotesk', sans-serif; font-size: 1.28rem; color: var(--text-primary); }
+
+        /* Live Online Classroom Page */
+        .classroom-layout {
+            display: grid;
+            grid-template-columns: 1fr 370px;
+            gap: 20px;
+            padding: 28px 0 56px;
+        }
+        .board-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .board-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .board-tools {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .board-tools.locked {
+            opacity: 0.38;
+            pointer-events: none;
+        }
+        .lock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            background: rgba(253, 203, 110, 0.12);
+            border: 1px solid rgba(253, 203, 110, 0.3);
+            color: var(--amber);
+        }
+        .lock-pill.unlocked {
+            background: rgba(0, 184, 148, 0.12);
+            border-color: rgba(0, 184, 148, 0.3);
+            color: #34D399;
+        }
+        .color-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+        .color-swatch.active { border-color: #fff; transform: scale(1.12); }
+        #whiteboard {
+            width: 100%;
+            height: 390px;
+            background: #0D1021;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            cursor: not-allowed;
+            touch-action: none;
+        }
+        #whiteboard.tutor-active {
+            cursor: crosshair;
+        }
+        .video-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .video-tile {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            height: 110px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .video-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .side-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .room-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--bg-elevated);
+            padding: 5px;
+            border-radius: 11px;
+            border: 1px solid var(--border-subtle);
+        }
+        .room-tab-btn {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .room-tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .chat-feed {
+            flex: 1;
+            height: 270px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
+        }
+        .chat-bubble {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 9px 12px;
+            font-size: 0.82rem;
+        }
+        .chat-bubble strong {
+            display: block;
+            font-size: 0.74rem;
+            color: var(--primary-light);
+            margin-bottom: 2px;
+        }
+        .censored-tag {
+            display: inline-block;
+            font-size: 0.68rem;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: rgba(239, 68, 68, 0.16);
+            color: #F87171;
+            margin-left: 6px;
+            font-weight: 600;
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 8px;
+        }
+        .chat-input-row input {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 9px 12px;
+            color: #fff;
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        /* Accessible Notes Inside Live Classroom */
+        .notes-reader {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            height: 365px;
+        }
+        .notes-reader.active {
+            display: flex;
+        }
+        .notes-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .notes-toolbar select {
+            flex: 1;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 0.8rem;
+            font-family: inherit;
+            outline: none;
+        }
+        .a11y-controls {
+            display: flex;
+            gap: 5px;
+        }
+        .a11y-btn {
+            padding: 5px 9px;
+            border-radius: 7px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .a11y-btn:hover, .a11y-btn.active {
+            border-color: var(--primary-light);
+            color: var(--text-primary);
+        }
+        .notes-content-box {
+            flex: 1;
+            overflow-y: auto;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            user-select: none;
+        }
+        .notes-content-box.high-contrast {
+            background: #05060B;
+            color: #FFFFFF;
+            border-color: #FDCB6E;
+        }
+        .notes-content-box h4 {
+            color: var(--text-primary);
+            font-size: 0.94rem;
+            margin-bottom: 8px;
+        }
+        .notes-content-box.high-contrast h4 {
+            color: #FDCB6E;
+        }
+
+        /* Plans / Session Formats */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 22px;
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+        .plan-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 30px 26px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .plan-card.popular {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-glow);
+        }
+        .popular-pill {
+            position: absolute;
+            top: -12px;
+            right: 22px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+        .plan-duration {
+            font-size: 0.8rem;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .plan-card h3 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+        }
+        .plan-price {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.3rem;
+            font-weight: 700;
+            margin: 14px 0 4px;
+        }
+        .plan-price span {
+            font-size: 0.88rem;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+        .plan-list {
+            list-style: none;
+            margin: 20px 0 24px;
+        }
+        .plan-list li {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            padding: 7px 0;
+            display: flex;
+            gap: 9px;
+            align-items: center;
+        }
+        .plan-list li::before {
+            content: "✓";
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        .tutor-banner {
+            max-width: 1040px;
+            margin: 36px auto 0;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.14), rgba(0, 206, 201, 0.1));
+            border: 1px solid rgba(108, 92, 231, 0.3);
+            border-radius: 20px;
+            padding: 28px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        /* Dashboard */
+        .dashboard-shell {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 24px;
+            padding: 32px 0 64px;
+        }
+        .dash-sidebar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 22px;
+            height: fit-content;
+        }
+        .dash-user-card {
+            text-align: center;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 16px;
+        }
+        .dash-big-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin: 0 auto 10px;
+        }
+        .dash-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .dash-nav button {
+            width: 100%;
+            text-align: left;
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.87rem;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.18s;
+        }
+        .dash-nav button:hover, .dash-nav button.active {
+            background: rgba(108, 92, 231, 0.15);
+            color: var(--text-primary);
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .kpi-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 18px;
+        }
+        .kpi-box small {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 6px;
+        }
+        .kpi-box strong {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.55rem;
+            color: var(--text-primary);
+        }
+
+        .content-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+        .content-box h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .session-meta h4 { font-size: 0.94rem; margin-bottom: 3px; }
+        .session-meta p { font-size: 0.8rem; color: var(--text-secondary); }
+
+        /* Modals */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 6, 12, 0.76);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.active { display: flex; }
+        .modal-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .close-x {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: var(--glass-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .close-x:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+        .form-field { margin-bottom: 13px; }
+        .form-field label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-field input, .form-field select, .form-field textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .form-field input:focus, .form-field select:focus {
+            border-color: var(--primary);
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+
+        .choice-tile {
+            padding: 11px 10px;
+            border-radius: 11px;
+            background: var(--bg-elevated);
+            border: 1.5px solid var(--border-subtle);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .choice-tile.selected {
+            border-color: var(--primary);
+            background: rgba(108, 92, 231, 0.15);
+        }
+        .choice-tile strong { display: block; font-size: 0.86rem; }
+        .choice-tile small { font-size: 0.72rem; color: var(--text-muted); }
+
+        .summary-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 11px;
+            background: var(--bg-elevated);
+            margin-bottom: 14px;
+        }
+
+        /* Floating Quick Doubt Widget */
+        .qd-fab {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            z-index: 990;
+            padding: 13px 20px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #E84393);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(232, 67, 147, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .qd-drawer {
+            display: none;
+            position: fixed;
+            bottom: 82px;
+            right: 26px;
+            width: 340px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 18px;
+            padding: 18px;
+            z-index: 995;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+        .qd-drawer.active { display: block; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 88px;
+            right: 24px;
+            z-index: 3000;
+            background: var(--bg-elevated);
+            border: 1px solid var(--success);
+            color: var(--text-primary);
+            padding: 12px 18px;
+            border-radius: 11px;
+            font-size: 0.87rem;
+            font-weight: 500;
+            display: none;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+        }
+        .toast.show { display: block; }
+
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 28px 0;
+            margin-top: 40px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 980px) {
+            .hero, .circle-hero, .classroom-layout, .dashboard-shell { grid-template-columns: 1fr; }
+            .feature-grid { grid-template-columns: repeat(2, 1fr); }
+            .circles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .plans-grid { grid-template-columns: 1fr; }
+            .kpi-row { grid-template-columns: repeat(2, 1fr); }
+            .hero h1 { font-size: 2.6rem; }
+        }
+        @media (max-width: 640px) {
+            .navbar { padding: 0 16px; }
+            .nav-links { display: none; }
+            .container { padding: 0 16px; }
+            .feature-grid, .circles-grid { grid-template-columns: 1fr; }
+            .circle-safety-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg">
+        <div class="ambient-orb one"></div>
+        <div class="ambient-orb two"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="brand" onclick="navigate('home')">
+            <div class="brand-mark">SB</div>
+            <span class="brand-name">StudyBuddy</span>
+        </div>
+
+        <div class="nav-links">
+            <button class="nav-link active" id="nav-home" onclick="navigate('home')">Explore</button>
+            <button class="nav-link" id="nav-tutors" onclick="navigate('tutors')">Find Tutors</button>
+            <button class="nav-link" id="nav-circles" onclick="navigate('circles')">Study Circles</button>
+            <button class="nav-link" id="nav-classroom" onclick="navigate('classroom')">Live Classroom</button>
+            <button class="nav-link" id="nav-plans" onclick="navigate('plans')">Session Plans</button>
+            <button class="nav-link" id="nav-dashboard" onclick="navigate('dashboard')">Dashboard</button>
+        </div>
+
+        <div class="nav-actions">
+            <button class="btn btn-outline btn-sm" id="btn-tutor-apply" onclick="openModal('tutorApply')">Become a Tutor</button>
+            <button class="btn btn-primary btn-sm" id="btn-signin" onclick="openModal('auth')">Sign In</button>
+            <div class="user-pill" id="user-pill" onclick="navigate('dashboard')">
+                <div class="user-pill-avatar" id="pill-avatar">NK</div>
+                <span class="user-pill-name" id="pill-name">Niles</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <main class="main-wrapper">
+        <!-- EXPLORE / HOME -->
+        <div class="page active" id="page-home">
+            <div class="container">
+                <section class="hero">
+                    <div>
+                        <div class="status-pill">
+                            <span class="status-dot"></span>
+                            <span>Bengaluru • Grades 1–12</span>
+                        </div>
+                        <h1>Welcome to <span class="gradient-span">Study Buddy</span></h1>
+                        <p class="hero-lead">
+                            1-on-1 tutoring and small group revision with senior students across CBSE, ICSE, and State boards.
+                        </p>
+
+                        <div class="hero-search">
+                            <input type="text" id="hero-search-input" placeholder="Search subject or topic (e.g. Quadratic Equations, Kannada)...">
+                            <button class="btn btn-primary" onclick="runHeroSearch()">Find Tutor</button>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('circles')" style="margin-top:-13px; margin-bottom:22px;">👥 Browse Study Circles</button>
+
+                        <div class="subject-pills">
+                            <span>Popular:</span>
+                            <button class="chip-btn" onclick="jumpSubject('math')">Mathematics</button>
+                            <button class="chip-btn" onclick="jumpSubject('science')">Science</button>
+                            <button class="chip-btn" onclick="jumpSubject('kannada')">Kannada</button>
+                            <button class="chip-btn" onclick="jumpSubject('hindi')">Hindi</button>
+                            <button class="chip-btn" onclick="jumpSubject('coding')">Python & Coding</button>
+                        </div>
+                    </div>
+
+                    <div class="hero-panel">
+                        <div class="panel-top">
+                            <div>
+                                <div style="font-weight: 600; font-size: 0.94rem;">Tutors Online Now</div>
+                                <div style="font-size: 0.76rem; color: var(--text-muted);">Grades 9–12</div>
+                            </div>
+                            <div class="rec-tag"><span class="rec-dot"></span> Live</div>
+                        </div>
+
+                        <div class="mini-tutor-row">
+                            <div class="mini-tutor-left">
+                                <div class="avatar-box" style="background: linear-gradient(135deg,#0984E3,#00CEC9);">RD</div>
+                                <div>
+                                    <div class="mini-name">Rohan Deshmukh • 4.9 ★</div>
+                                    <div class="mini-meta">Grade 12 • Math, Physics, Coding</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="startBooking(0, 'quick')">₹65 / 15m</button>
+                        </div>
+
+                        <div class="mini-tutor-row">
+                            <div class="mini-tutor-left">
+                                <div class="avatar-box" style="background: linear-gradient(135deg,#6C5CE7,#A29BFE);">NK</div>
+                                <div>
+                                    <div class="mini-name">Nilesh Kartik • 4.9 ★</div>
+                                    <div class="mini-meta">Grade 10 • Math & Science</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="startBooking(4, 'quick')">₹65 / 15m</button>
+                        </div>
+
+                        <div class="mini-tutor-row" style="margin-bottom: 0;">
+                            <div class="mini-tutor-left">
+                                <div class="avatar-box" style="background: linear-gradient(135deg,#00CEC9,#00B894);">KH</div>
+                                <div>
+                                    <div class="mini-name">Kavya Hegde • 4.9 ★</div>
+                                    <div class="mini-meta">Grade 10 • Kannada, Hindi, English</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="startBooking(5, 'quick')">₹65 / 15m</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title">How It Works</h2>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('classroom')">Open Classroom →</button>
+                    </div>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">01</div>
+                            <h3>Pick a Senior Tutor</h3>
+                            <p>Learn 1-on-1 or in small groups with Grade 9–12 students who know your exact chapters.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">02</div>
+                            <h3>Voice + Whiteboard</h3>
+                            <p>Work through questions live on a shared board with chapter notes right beside you.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">03</div>
+                            <h3>Book by the Doubt</h3>
+                            <p>Choose 15, 30, or 45 minutes whenever you're stuck—no monthly packages.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">04</div>
+                            <h3>Quick Recap Quiz</h3>
+                            <p>Wrap up with 3 short questions to check what you just learned.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- FIND TUTORS -->
+        <div class="page" id="page-tutors">
+            <div class="container">
+                <section class="section">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title">Find a Tutor</h2>
+                            <p class="section-sub">Browse by subject or grade and book a time that works for you.</p>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="filter-group" id="subject-filters">
+                            <button class="filter-pill active" onclick="setSubjectFilter('all', this)">All Subjects</button>
+                            <button class="filter-pill" onclick="setSubjectFilter('math', this)">Mathematics</button>
+                            <button class="filter-pill" onclick="setSubjectFilter('science', this)">Science</button>
+                            <button class="filter-pill" onclick="setSubjectFilter('english', this)">English</button>
+                            <button class="filter-pill" onclick="setSubjectFilter('hindi', this)">Hindi</button>
+                            <button class="filter-pill" onclick="setSubjectFilter('kannada', this)">Kannada</button>
+                            <button class="filter-pill" onclick="setSubjectFilter('social', this)">Social Studies</button>
+                            <button class="filter-pill" onclick="setSubjectFilter('coding', this)">Coding</button>
+                        </div>
+                        <div class="search-inline">
+                            <input type="text" id="tutor-query" placeholder="Search name or topic..." oninput="renderTutors()">
+                            <select id="grade-filter" onchange="renderTutors()">
+                                <option value="all">All Grades (9–12)</option>
+                                <option value="Grade 12">Grade 12</option>
+                                <option value="Grade 11">Grade 11</option>
+                                <option value="Grade 10">Grade 10</option>
+                                <option value="Grade 9">Grade 9</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Subject Sponsor -->
+                    <div class="sponsor-banner">
+                        <div class="sponsor-left">
+                            <div class="sponsor-icon" id="sponsor-badge">FX</div>
+                            <div>
+                                <div><span class="sponsor-tag">Sponsored</span><span class="sponsor-title" id="sponsor-heading">Casio ClassWiz & Oswaal CBSE/ICSE Exam Guides</span></div>
+                                <div class="sponsor-desc" id="sponsor-copy">Calculators and chapter-wise practice books for school exams.</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline btn-sm" onclick="showToast('Opened partner store')">View →</button>
+                    </div>
+
+                    <div class="tutors-grid" id="tutors-grid"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- STUDY CIRCLES -->
+        <div class="page" id="page-circles">
+            <div class="container">
+                <section class="circle-hero">
+                    <div>
+                        <div class="eyebrow">Group Sessions</div>
+                        <h2 class="section-title" style="font-size:2.35rem; margin-bottom:12px;">Study Circles</h2>
+                        <p class="section-sub" style="font-size:1rem; max-width:560px; margin-bottom:22px;">Revise one topic with 3–5 students in your grade and a senior tutor for 30 minutes.</p>
+                        <button class="btn btn-primary" onclick="document.getElementById('circle-list').scrollIntoView({behavior:'smooth'})">See open circles ↓</button>
+                    </div>
+                    <aside class="circle-price-panel">
+                        <div class="circle-price-top" style="margin-bottom:0;">
+                            <div>
+                                <div class="eyebrow" style="color:var(--secondary);">Per Seat</div>
+                                <div class="circle-price-value">₹50 <span>for 30 minutes<br>+ ₹9 fee</span></div>
+                            </div>
+                            <span class="badge-verified">Up to 5 seats</span>
+                        </div>
+                    </aside>
+                </section>
+
+                <section class="section" style="padding-top:22px;">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title">Open This Week</h2>
+                        </div>
+                    </div>
+                    <div class="circles-grid" id="circle-list"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- LIVE ONLINE CLASSROOM -->
+        <div class="page" id="page-classroom">
+            <div class="container">
+                <div style="padding-top: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <h2 class="section-title" style="font-size: 1.6rem;" id="room-heading">Quadratic Equations • 30 Min</h2>
+                        <p id="room-group-status" style="display:none;"></p>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                        <button class="btn btn-outline btn-sm" onclick="pinQuestionPhoto()">📌 Pin Question</button>
+                        <button class="btn btn-outline btn-sm" onclick="switchRoomTab('notes')">📄 Notes</button>
+                        <button class="btn btn-outline btn-sm" onclick="showToast('Reported')">Report</button>
+                        <button class="btn btn-success btn-sm" onclick="endSessionAndOpenQuiz()">End Session</button>
+                    </div>
+                </div>
+
+                <div class="classroom-layout">
+                    <div class="board-card">
+                        <div class="board-topbar">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <span class="lock-pill" id="board-lock-badge">View only</span>
+                            </div>
+                            <div class="board-tools locked" id="board-tools">
+                                <button class="color-swatch active" style="background:#A29BFE;" onclick="setPen('#A29BFE', this)"></button>
+                                <button class="color-swatch" style="background:#00CEC9;" onclick="setPen('#00CEC9', this)"></button>
+                                <button class="color-swatch" style="background:#FDCB6E;" onclick="setPen('#FDCB6E', this)"></button>
+                                <button class="color-swatch" style="background:#FD79A8;" onclick="setPen('#FD79A8', this)"></button>
+                                <button class="btn btn-outline btn-sm" onclick="drawSampleProblem()">Reset</button>
+                                <button class="btn btn-outline btn-sm" onclick="clearBoard()">Clear</button>
+                            </div>
+                        </div>
+
+                        <canvas id="whiteboard" width="760" height="390"></canvas>
+
+                        <div class="video-strip">
+                            <div class="video-tile">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <span class="badge-verified">Tutor</span>
+                                    <span style="font-size:0.75rem; color:var(--success);" id="tutor-mic-status">● Mic On</span>
+                                </div>
+                                <div class="video-label" id="room-tutor-label">Nilesh Kartik (Grade 10)</div>
+                            </div>
+                            <div class="video-tile">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                    <span class="badge-grade" id="room-role-badge">Student</span>
+                                    <button class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:0.72rem;" id="btn-raise-hand" onclick="raiseHandInRoom()">✋ Raise Hand</button>
+                                </div>
+                                <div class="video-label" id="room-student-label">You</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="side-panel">
+                        <div class="room-tabs">
+                            <button class="room-tab-btn active" id="tab-btn-chat" onclick="switchRoomTab('chat')">💬 Chat</button>
+                            <button class="room-tab-btn" id="tab-btn-notes" onclick="switchRoomTab('notes')">📄 Notes</button>
+                        </div>
+
+                        <!-- CHAT PANEL -->
+                        <div id="room-chat-panel" style="display:flex; flex-direction:column; gap:12px; flex:1;">
+                            <div class="chat-feed" id="chat-feed">
+                                <div class="chat-bubble">
+                                    <strong>Nilesh Kartik</strong>
+                                    Check the discriminant first in Step 1 before splitting the middle term.
+                                </div>
+                                <div class="chat-bubble">
+                                    <strong>You</strong>
+                                    Got it, checking the formula sheet too.
+                                </div>
+                            </div>
+
+                            <div class="chat-input-row">
+                                <input type="text" id="chat-msg" placeholder="Message..." onkeydown="if(event.key==='Enter') sendChat()">
+                                <button class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+                            </div>
+                        </div>
+
+                        <!-- NOTES PANEL INSIDE CLASSROOM -->
+                        <div class="notes-reader" id="room-notes-panel">
+                            <div class="notes-toolbar">
+                                <select id="classroom-note-select" onchange="renderClassroomNote()">
+                                    <option value="quad">Algebra: Quadratic Equations</option>
+                                    <option value="trig">Maths: Trigonometry Ratios</option>
+                                    <option value="kannada">Kannada: Sandhi & Samasa</option>
+                                    <option value="physics">Physics: Mirror & Lens Signs</option>
+                                    <option value="calc">Class 12: Calculus Derivatives</option>
+                                </select>
+                                <div class="a11y-controls">
+                                    <button class="a11y-btn" title="Smaller text" onclick="adjustNoteFont(-1)">A−</button>
+                                    <button class="a11y-btn" title="Larger text" onclick="adjustNoteFont(1)">A+</button>
+                                    <button class="a11y-btn" id="btn-contrast" title="High contrast" onclick="toggleNoteContrast()">◐</button>
+                                </div>
+                            </div>
+
+                            <div class="notes-content-box" id="classroom-note-body"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SESSION PLANS -->
+        <div class="page" id="page-plans">
+            <div class="container">
+                <section class="section">
+                    <div class="section-head centered">
+                        <h2 class="section-title">Session Plans</h2>
+                        <p class="section-sub">Pay per session. No subscriptions.</p>
+                    </div>
+
+                    <div class="plans-grid">
+                        <div class="plan-card">
+                            <div>
+                                <div class="plan-duration">15 Minutes • 1-on-1</div>
+                                <h3>Quick Doubt</h3>
+                                <p style="font-size:0.85rem; color:var(--text-secondary);">When you're stuck on one homework problem or numerical.</p>
+                                <div class="plan-price">₹65 <span>+ ₹9 fee</span></div>
+                                <ul class="plan-list">
+                                    <li>1-on-1 voice + whiteboard</li>
+                                    <li>Topic summary notes</li>
+                                    <li>Session recording</li>
+                                    <li>3-question recap quiz</li>
+                                </ul>
+                            </div>
+                            <button class="btn btn-outline" style="width:100%;" onclick="navigate('tutors')">Find a Tutor</button>
+                        </div>
+
+                        <div class="plan-card popular">
+                            <div class="popular-pill">Popular</div>
+                            <div>
+                                <div class="plan-duration">30 Minutes • 1-on-1</div>
+                                <h3>Concept Session</h3>
+                                <p style="font-size:0.85rem; color:var(--text-secondary);">Walk through a full topic in English, Hindi, Kannada, or Hinglish.</p>
+                                <div class="plan-price">₹120 <span>+ ₹9 fee</span></div>
+                                <ul class="plan-list">
+                                    <li>1-on-1 topic walkthrough</li>
+                                    <li>Formula & chapter notes</li>
+                                    <li>Session recording</li>
+                                    <li>3-question recap quiz</li>
+                                </ul>
+                            </div>
+                            <button class="btn btn-primary" style="width:100%;" onclick="navigate('tutors')">Book Session</button>
+                        </div>
+
+                        <div class="plan-card">
+                            <div>
+                                <div class="plan-duration">45 Minutes • 1-on-1</div>
+                                <h3>Chapter Prep</h3>
+                                <p style="font-size:0.85rem; color:var(--text-secondary);">Full chapter revision and past paper practice before a test.</p>
+                                <div class="plan-price">₹165 <span>+ ₹9 fee</span></div>
+                                <ul class="plan-list">
+                                    <li>Full chapter revision</li>
+                                    <li>Past exam paper questions</li>
+                                    <li>Session recording</li>
+                                    <li>3-question recap quiz</li>
+                                </ul>
+                            </div>
+                            <button class="btn btn-outline" style="width:100%;" onclick="navigate('tutors')">Browse Tutors</button>
+                        </div>
+
+                        <div class="plan-card" style="border-color:rgba(0,206,201,0.42);">
+                            <div>
+                                <div class="plan-duration">30 Minutes • Group</div>
+                                <h3>Study Circle</h3>
+                                <p style="font-size:0.85rem; color:var(--text-secondary);">Revise a chapter together in a small group of 3–5 students.</p>
+                                <div class="plan-price">₹50 <span>per seat + ₹9 fee</span></div>
+                                <ul class="plan-list">
+                                    <li>3–5 students in your grade</li>
+                                    <li>Shared voice + whiteboard</li>
+                                    <li>Topic practice questions</li>
+                                    <li>3-question recap quiz</li>
+                                </ul>
+                            </div>
+                            <button class="btn btn-outline" style="width:100%;" onclick="navigate('circles')">See Circles</button>
+                        </div>
+                    </div>
+
+                    <div class="tutor-banner">
+                        <div>
+                            <div class="eyebrow" style="margin-bottom:4px;">Grades 9–12</div>
+                            <h3 style="font-family:'Space Grotesk',sans-serif; font-size:1.35rem; margin-bottom:4px;">Teach on StudyBuddy</h3>
+                            <p style="font-size:0.88rem; color:var(--text-secondary);">Keep 80% of every session you teach and pick your own schedule.</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('tutorApply')">Become a Tutor</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="page" id="page-dashboard">
+            <div class="container">
+                <div id="dash-logged-out" style="padding: 90px 0; text-align: center;">
+                    <h2 style="font-family:'Space Grotesk',sans-serif; font-size:1.9rem; margin-bottom:10px;">Sign in to view your sessions</h2>
+                    <p style="color:var(--text-secondary); margin-bottom:24px; font-size:0.95rem;">See upcoming classes, past recordings, and quiz scores.</p>
+                    <div style="display:flex; gap:12px; justify-content:center;">
+                        <button class="btn btn-primary" onclick="openModal('auth')">Sign In</button>
+                        <button class="btn btn-outline" onclick="quickDemoLogin()">Demo Account</button>
+                    </div>
+                </div>
+
+                <div id="dash-logged-in" style="display: none;">
+                    <div class="dashboard-shell">
+                        <aside class="dash-sidebar">
+                            <div class="dash-user-card">
+                                <div class="dash-big-avatar" id="dash-avatar">NK</div>
+                                <h3 id="dash-fullname" style="font-size:1.05rem;">Niles</h3>
+                                <p id="dash-subinfo" style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">Grade 10 • Student</p>
+                            </div>
+                            <ul class="dash-nav" id="dash-nav">
+                                <li><button class="active" onclick="setDashTab('overview', this)">Sessions</button></li>
+                                <li><button onclick="setDashTab('recordings', this)">Recordings</button></li>
+                                <li><button onclick="setDashTab('quizzes', this)">Quiz Scores</button></li>
+                                <li><button onclick="setDashTab('parent', this)">Account & Reviews</button></li>
+                                <li><button onclick="signOutUser()" style="color:#F87171; margin-top:8px;">Sign Out</button></li>
+                            </ul>
+                        </aside>
+
+                        <div>
+                            <div class="kpi-row">
+                                <div class="kpi-box"><small>Sessions</small><strong id="kpi-sessions">0</strong></div>
+                                <div class="kpi-box"><small>Quiz Avg</small><strong id="kpi-quiz">92%</strong></div>
+                                <div class="kpi-box"><small>Spent</small><strong id="kpi-spent">₹0</strong></div>
+                                <div class="kpi-box"><small>Recordings</small><strong id="kpi-recordings">1</strong></div>
+                            </div>
+                            <div id="dash-panel-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div><strong>StudyBuddy</strong></div>
+            <div>Bengaluru • Grades 1–12</div>
+        </div>
+    </footer>
+
+    <!-- Floating Quick Doubt Button -->
+    <button class="qd-fab" onclick="toggleQuickDoubt()">⚡ Quick Doubt</button>
+    <div class="qd-drawer" id="qd-drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:0.96rem;">Online Now</strong>
+            <span style="font-size:0.74rem; color:var(--success); font-weight:600;" id="qd-count-label">● Online</span>
+        </div>
+        <div id="qd-list"></div>
+    </div>
+
+    <!-- Sign In / Sign Up Modal -->
+    <div class="modal-backdrop" id="modal-auth">
+        <div class="modal-box">
+            <button class="close-x" onclick="closeModal('auth')">✕</button>
+            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:1.4rem; margin-bottom:14px;">Sign In / Create Account</h2>
+
+            <button class="btn btn-outline" style="width:100%; margin-bottom:16px;" onclick="quickDemoLogin()">⚡ Demo Login (Niles • Grade 10)</button>
+
+            <div class="grid-2" style="margin-bottom:14px;" id="auth-role-tiles">
+                <div class="choice-tile selected" onclick="pickRole('Student', this)">
+                    <strong>Student</strong><small>Grades 1–12</small>
+                </div>
+                <div class="choice-tile" onclick="pickRole('Tutor', this)">
+                    <strong>Tutor</strong><small>Grades 9–12</small>
+                </div>
+            </div>
+
+            <div class="form-field"><label>Parent / Guardian Name</label><input type="text" id="auth-parent" placeholder="Meera Rao"></div>
+            <div class="grid-2">
+                <div class="form-field"><label>First Name</label><input type="text" id="auth-first" placeholder="Niles"></div>
+                <div class="form-field"><label>Last Name</label><input type="text" id="auth-last" placeholder="Kartik"></div>
+            </div>
+
+            <div class="form-field">
+                <label>School</label>
+                <select id="auth-school">
+                    <option value="Delhi Public School (DPS), Bengaluru">Delhi Public School (DPS), Bengaluru</option>
+                    <option value="National Public School (NPS), Bengaluru">National Public School (NPS), Bengaluru</option>
+                    <option value="Bishop Cotton High School, Bengaluru">Bishop Cotton High School, Bengaluru</option>
+                    <option value="St. Joseph's High School, Bengaluru">St. Joseph's High School, Bengaluru</option>
+                    <option value="Baldwin High School, Bengaluru">Baldwin High School, Bengaluru</option>
+                    <option value="The Brigade School, Bengaluru">The Brigade School, Bengaluru</option>
+                    <option value="Kumarans Composite PU / School, Bengaluru">Kumarans Composite PU / School, Bengaluru</option>
+                    <option value="Kendriya Vidyalaya, Bengaluru">Kendriya Vidyalaya, Bengaluru</option>
+                    <option value="Bengaluru Public School">Bengaluru Public School</option>
+                    <option value="Other School (CBSE / ICSE / State)">Other School (CBSE / ICSE / State)</option>
+                </select>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-field">
+                    <label id="auth-grade-label">Grade</label>
+                    <select id="auth-grade"></select>
+                </div>
+                <div class="form-field">
+                    <label>Study Hours</label>
+                    <select id="auth-phone">
+                        <option value="4:00 PM – 8:00 PM">4:00 PM – 8:00 PM</option>
+                        <option value="5:00 PM – 7:30 PM">5:00 PM – 7:30 PM</option>
+                        <option value="Weekends">Weekends</option>
+                    </select>
+                </div>
+            </div>
+            <label style="display:flex; align-items:flex-start; gap:9px; font-size:0.8rem; color:var(--text-secondary); margin:8px 0 12px; cursor:pointer;">
+                <input type="checkbox" id="auth-age-confirm" checked style="margin-top:3px; accent-color:var(--primary);">
+                <span>I confirm I am 18+ (Parent / Guardian)</span>
+            </label>
+            <button class="btn btn-primary" style="width:100%; margin-top:2px;" onclick="submitAuth()">Continue</button>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-backdrop" id="modal-booking">
+        <div class="modal-box">
+            <button class="close-x" onclick="closeModal('booking')">✕</button>
+            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:1.35rem; margin-bottom:3px;">Book Session</h2>
+            <p id="book-tutor-subtitle" style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:16px;">with Tutor</p>
+
+            <label style="display:block; font-size:0.8rem; color:var(--text-secondary); margin-bottom:6px;">Duration (+ ₹9 fee)</label>
+            <div class="grid-3" id="duration-tiles">
+                <div class="choice-tile" onclick="selectDuration('quick', this)">
+                    <strong>15 Min</strong><small id="price-quick">₹65</small>
+                </div>
+                <div class="choice-tile selected" onclick="selectDuration('concept', this)">
+                    <strong>30 Min</strong><small id="price-concept">₹120</small>
+                </div>
+                <div class="choice-tile" onclick="selectDuration('full', this)">
+                    <strong>45 Min</strong><small id="price-full">₹165</small>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label>Topic</label>
+                <input type="text" id="book-topic" placeholder="e.g. Trigonometry Identities">
+            </div>
+            <div class="form-field">
+                <label>Question Photo (Optional)</label>
+                <input type="file" id="book-photo" accept="image/*">
+            </div>
+            <div class="grid-2">
+                <div class="form-field"><label>Date</label><input type="date" id="book-date"></div>
+                <div class="form-field">
+                    <label>Time</label>
+                    <select id="book-slot">
+                        <option>4:30 PM</option>
+                        <option>5:30 PM</option>
+                        <option>6:30 PM</option>
+                        <option>7:30 PM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="summary-bar">
+                <div>
+                    <div style="font-size:0.82rem; font-weight:600;">Total</div>
+                    <div style="font-size:0.73rem; color:var(--text-muted);">Includes ₹9 fee</div>
+                </div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:1.25rem; font-weight:700; color:var(--success);" id="book-total">₹129</div>
+            </div>
+
+            <button class="btn btn-success" style="width:100%;" onclick="confirmBooking()">Book Now</button>
+        </div>
+    </div>
+
+    <!-- Study Circle Seat Reservation Modal -->
+    <div class="modal-backdrop" id="modal-circleBooking">
+        <div class="modal-box">
+            <button class="close-x" onclick="closeModal('circleBooking')">✕</button>
+            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:1.35rem; margin-bottom:4px;" id="circle-book-title">Reserve a Seat</h2>
+            <p id="circle-book-subtitle" style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:16px;">30-minute group session</p>
+            <div class="form-field"><label>Topic</label><input type="text" id="circle-topic" placeholder="e.g. Factorisation word problems"></div>
+            <div class="grid-2">
+                <div class="form-field"><label>Time</label><input type="text" id="circle-window" value="Scheduled time" readonly></div>
+                <div class="form-field"><label>Seat</label><input type="text" id="circle-seat-info" value="1 seat" readonly></div>
+            </div>
+            <div class="summary-bar">
+                <div>
+                    <div style="font-size:0.82rem; font-weight:600;">Total</div>
+                    <div style="font-size:0.73rem; color:var(--text-muted);">₹50 + ₹9 fee</div>
+                </div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:1.25rem; font-weight:700; color:var(--success);">₹59</div>
+            </div>
+            <button class="btn btn-success" style="width:100%;" onclick="confirmCircleBooking()">Reserve Seat</button>
+        </div>
+    </div>
+
+    <!-- Become a Tutor Modal -->
+    <div class="modal-backdrop" id="modal-tutorApply">
+        <div class="modal-box">
+            <button class="close-x" onclick="closeModal('tutorApply')">✕</button>
+            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:1.35rem; margin-bottom:4px;">Become a Tutor</h2>
+            <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px;">Grades 9–12 • Minimum 70% in subject</p>
+            <div class="form-field"><label>Name</label><input type="text" id="apply-name" placeholder="Your name"></div>
+            <div class="form-field">
+                <label>School</label>
+                <select id="apply-school">
+                    <option>Delhi Public School (DPS), Bengaluru</option>
+                    <option>National Public School (NPS), Bengaluru</option>
+                    <option>Bishop Cotton High School, Bengaluru</option>
+                    <option>St. Joseph's High School / PU, Bengaluru</option>
+                    <option>Kumarans Composite PU / School, Bengaluru</option>
+                    <option>Bengaluru Public School</option>
+                    <option>Other School (CBSE / ICSE / State)</option>
+                </select>
+            </div>
+            <div class="grid-2">
+                <div class="form-field">
+                    <label>Grade</label>
+                    <select id="apply-grade">
+                        <option value="Grade 12">Grade 12</option>
+                        <option value="Grade 11">Grade 11</option>
+                        <option value="Grade 10" selected>Grade 10</option>
+                        <option value="Grade 9">Grade 9</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>Subject</label>
+                    <select id="apply-subject">
+                        <option>Mathematics</option>
+                        <option>Science</option>
+                        <option>English</option>
+                        <option>Kannada</option>
+                        <option>Hindi</option>
+                        <option>Social Studies</option>
+                        <option>Coding</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-field"><label>Last Exam Score %</label><input type="number" id="apply-score" placeholder="e.g. 82" min="70" max="100"></div>
+                <div class="form-field"><label>Parent UPI / Phone</label><input type="text" id="apply-phone" placeholder="98XXXXXXXX"></div>
+            </div>
+            <label style="display:flex; align-items:flex-start; gap:9px; font-size:0.8rem; color:var(--text-secondary); margin:6px 0 12px; cursor:pointer;">
+                <input type="checkbox" id="apply-age-confirm" checked style="margin-top:3px; accent-color:var(--primary);">
+                <span>I confirm I am 18+ (Parent / Guardian)</span>
+            </label>
+            <button class="btn btn-primary" style="width:100%;" onclick="submitTutorApplication()">Submit</button>
+        </div>
+    </div>
+
+    <!-- 3-Question Exit Quiz Modal -->
+    <div class="modal-backdrop" id="modal-quizModal">
+        <div class="modal-box">
+            <button class="close-x" onclick="closeModal('quizModal')">✕</button>
+            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:1.35rem; margin-bottom:14px;">Quick 3-Question Check</h2>
+
+            <div class="form-field">
+                <label>1. For ax² + bx + c = 0, real and equal roots exist when b² − 4ac equals:</label>
+                <select id="q1"><option value="1">0</option><option value="0">Greater than 0</option><option value="0">Less than 0</option></select>
+            </div>
+            <div class="form-field">
+                <label>2. What are the roots of x² − 7x + 12 = 0?</label>
+                <select id="q2"><option value="1">3 and 4</option><option value="0">−3 and −4</option><option value="0">2 and 6</option></select>
+            </div>
+            <div class="form-field">
+                <label>3. What is the sum of roots (−b/a) for x² − 7x + 12 = 0?</label>
+                <select id="q3"><option value="1">7</option><option value="0">−7</option><option value="0">12</option></select>
+            </div>
+            <button class="btn btn-success" style="width:100%; margin-top:6px;" onclick="submitQuiz()">Submit Answers</button>
+        </div>
+    </div>
+
+    <script>
+        const subjectNames = {
+            math: 'Mathematics',
+            science: 'Science',
+            english: 'English',
+            hindi: 'Hindi',
+            kannada: 'Kannada',
+            social: 'Social Studies',
+            coding: 'Coding'
+        };
+
+        const contextualAds = {
+            all: { badge: 'FX', title: 'Casio ClassWiz & Oswaal CBSE/ICSE Exam Guides', copy: 'Calculators and chapter-wise practice books for school exams.' },
+            math: { badge: 'FX', title: 'Casio fx-991CW Scientific Calculator', copy: 'High-resolution display for algebra, trigonometry, and calculus.' },
+            science: { badge: 'OB', title: 'Oswaal Physics, Chemistry & Biology Question Banks', copy: 'Solved board papers and chapter revision notes.' },
+            kannada: { badge: 'KN', title: 'Prism Kannada-English School Grammar Reference', copy: 'Sandhi, Samasa, and essay formats for Grades 6–10.' },
+            hindi: { badge: 'HN', title: 'Full Marks Hindi Vyakarana & Sahitya Guide', copy: 'Chapter summaries, grammar exercises, and sample papers.' },
+            english: { badge: 'OX', title: 'Oxford Student Grammar & Essay Companion', copy: 'Writing formats, comprehension practice, and vocabulary.' },
+            social: { badge: 'MP', title: 'Orient BlackSwan School Atlas & Map Practice', copy: 'Updated history and geography map workbooks.' },
+            coding: { badge: 'PY', title: 'Sumita Arora Computer Science & Python Reference', copy: 'Python programs and solved exercises for Grades 9–12.' }
+        };
+
+        const accessibleNotesLibrary = {
+            quad: {
+                title: 'Quadratic Equations — Step-by-Step Cheat-Sheet',
+                author: 'Nilesh Kartik (Grade 10)',
+                html: `
+                    <p><strong>1. Standard Form:</strong> ax² + bx + c = 0 (where a ≠ 0)</p>
+                    <p style="margin-top:8px;"><strong>2. Discriminant Check (Always Do First):</strong><br>
+                    • D = b² − 4ac<br>
+                    • D &gt; 0 → 2 distinct real roots<br>
+                    • D = 0 → 2 equal real roots<br>
+                    • D &lt; 0 → No real roots</p>
+                    <p style="margin-top:8px;"><strong>3. Quadratic Formula:</strong><br>
+                    x = [ −b ± √(b² − 4ac) ] / 2a</p>
+                    <p style="margin-top:8px;"><strong>4. Sum & Product Shortcut:</strong><br>
+                    • α + β = −b / a &nbsp;|&nbsp; α · β = c / a</p>`
+            },
+            trig: {
+                title: 'Trigonometry Ratios & Identities Sheet',
+                author: 'Rohan Deshmukh (Grade 12)',
+                html: `
+                    <p><strong>1. Core Pythagorean Identities:</strong><br>
+                    • sin²θ + cos²θ = 1<br>
+                    • 1 + tan²θ = sec²θ<br>
+                    • 1 + cot²θ = cosec²θ</p>
+                    <p style="margin-top:8px;"><strong>2. Standard Angles Quick Row (0°, 30°, 45°, 60°, 90°):</strong><br>
+                    • sin θ: 0, 1/2, 1/√2, √3/2, 1<br>
+                    • cos θ: Reverse the sin θ row!</p>
+                    <p style="margin-top:8px;"><strong>3. Exam Tip:</strong> Convert tan/cot/sec/cosec into sin & cos when stuck on LHS = RHS proofs.</p>`
+            },
+            kannada: {
+                title: 'Kannada Vyakarana — Sandhi & Samasa Summary',
+                author: 'Kavya Hegde (Grade 10)',
+                html: `
+                    <p><strong>1. Kannada Sandhigalu:</strong><br>
+                    • <em>Lopa Sandhi:</em> Vowel dropped when words join (e.g., ಮಾತು + ಇಲ್ಲ = ಮಾತಿಲ್ಲ).<br>
+                    • <em>Agama Sandhi:</em> 'ಯ್' or 'ವ್' inserted (e.g., ಮನೆ + ಅನ್ನು = ಮನೆಯನ್ನು).<br>
+                    • <em>Adesha Sandhi:</em> ಕ, ತ, ಪ changes to ಗ, ದ, ಬ (e.g., ಮಳೆ + ಕಾಲ = ಮಳೆಗಾಲ).</p>
+                    <p style="margin-top:8px;"><strong>2. Exam Check:</strong> Always write both the split form (ಬಿಡಿಸಿ ಬರೆಯಿರಿ) and Sandhi name clearly for full marks.</p>`
+            },
+            physics: {
+                title: 'Light — Mirror & Lens Sign-Convention Rules',
+                author: 'Johan Collins (Grade 10)',
+                html: `
+                    <p><strong>1. Object Distance (u):</strong> ALWAYS negative (−u) because object is placed to the left.</p>
+                    <p style="margin-top:8px;"><strong>2. Focal Length (f):</strong><br>
+                    • Concave Mirror / Concave Lens → Negative (−f)<br>
+                    • Convex Mirror / Convex Lens → Positive (+f)</p>
+                    <p style="margin-top:8px;"><strong>3. Formulas:</strong><br>
+                    • Mirror: 1/v + 1/u = 1/f &nbsp;(m = −v/u)<br>
+                    • Lens: 1/v − 1/u = 1/f &nbsp;(m = +v/u)</p>`
+            },
+            calc: {
+                title: 'Class 11–12 Calculus — Standard Derivatives',
+                author: 'Rohan Deshmukh (Grade 12)',
+                html: `
+                    <p><strong>1. Power & Exponential Rules:</strong><br>
+                    • d/dx (xⁿ) = n·xⁿ⁻¹<br>
+                    • d/dx (eˣ) = eˣ &nbsp;|&nbsp; d/dx (ln x) = 1/x</p>
+                    <p style="margin-top:8px;"><strong>2. Trig Derivatives:</strong><br>
+                    • d/dx (sin x) = cos x &nbsp;|&nbsp; d/dx (cos x) = −sin x<br>
+                    • d/dx (tan x) = sec²x</p>
+                    <p style="margin-top:8px;"><strong>3. Chain Rule Reminder:</strong> Differentiate outer function first, then multiply by derivative of inner function.</p>`
+            }
+        };
+
+        const tutors = [
+            {
+                name: 'Rohan Deshmukh',
+                grade: 'Grade 12',
+                verified: '94% Math & Physics',
+                subjects: ['math', 'science', 'coding'],
+                initials: 'RD',
+                color: '#0984E3',
+                rating: 4.9,
+                sessions: 46,
+                online: true,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Helps Class 9–12 students master calculus, algebra, and electricity numericals step by step.'
+            },
+            {
+                name: 'Ananya Nair',
+                grade: 'Grade 12',
+                verified: '91% Chemistry & Bio',
+                subjects: ['science', 'english'],
+                initials: 'AN',
+                color: '#E84393',
+                rating: 4.9,
+                sessions: 41,
+                online: true,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Simplifies organic chemistry reactions, genetics diagrams, and structured board-exam answers.'
+            },
+            {
+                name: 'Siddharth Gowda',
+                grade: 'Grade 11',
+                verified: '86% Math & Kannada',
+                subjects: ['math', 'kannada', 'coding'],
+                initials: 'SG',
+                color: '#00B894',
+                rating: 4.8,
+                sessions: 33,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Focuses on fast Class 9–11 Maths shortcuts, Kannada grammar, and foundational Python.'
+            },
+            {
+                name: 'Diya Kulkarni',
+                grade: 'Grade 11',
+                verified: '82% Humanities & Eng',
+                subjects: ['social', 'english', 'hindi'],
+                initials: 'DK',
+                color: '#A29BFE',
+                rating: 4.8,
+                sessions: 28,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Helps juniors organize history timelines, economics concepts, and high-scoring essays.'
+            },
+            {
+                name: 'Nilesh Kartik',
+                grade: 'Grade 10',
+                verified: '92% Math & Science',
+                subjects: ['math', 'science', 'hindi', 'coding'],
+                initials: 'NK',
+                color: '#6C5CE7',
+                rating: 4.9,
+                sessions: 34,
+                online: true,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Breaks down algebra, trigonometry identities, and physics numericals clearly.'
+            },
+            {
+                name: 'Kavya Hegde',
+                grade: 'Grade 10',
+                verified: '88% Languages',
+                subjects: ['kannada', 'hindi', 'english'],
+                initials: 'KH',
+                color: '#00CEC9',
+                rating: 4.9,
+                sessions: 38,
+                online: true,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Patient trilingual tutor focused on board-exam grammar formats and literature answers.'
+            },
+            {
+                name: 'Johan Collins',
+                grade: 'Grade 10',
+                verified: '84% Physics & Math',
+                subjects: ['science', 'math'],
+                initials: 'JC',
+                color: '#10B981',
+                rating: 4.9,
+                sessions: 29,
+                online: true,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Focuses on junior Physics numericals, ray diagrams, and linear/quadratic equations.'
+            },
+            {
+                name: 'Chaahit Reddy',
+                grade: 'Grade 10',
+                verified: '79% Languages',
+                subjects: ['hindi', 'english', 'kannada'],
+                initials: 'CR',
+                color: '#FD79A8',
+                rating: 4.8,
+                sessions: 31,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Fluent in English, Hindi, and Kannada; helps juniors with essays, letters, and grammar.'
+            },
+            {
+                name: 'Vamsi Vedantham Krishna',
+                grade: 'Grade 10',
+                verified: '85% Science & CS',
+                subjects: ['science', 'coding'],
+                initials: 'VK',
+                color: '#3B82F6',
+                rating: 4.8,
+                sessions: 27,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Specializes in chemistry equations, biology diagrams, and beginner Python logic.'
+            },
+            {
+                name: 'Kevin Collins',
+                grade: 'Grade 10',
+                verified: '76% Math & SST',
+                subjects: ['math', 'social'],
+                initials: 'KC',
+                color: '#F39C12',
+                rating: 4.7,
+                sessions: 19,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Makes junior geometry theorems, map pointing, and civics chapters easy to remember.'
+            },
+            {
+                name: 'Nethala Govardhana Sai',
+                grade: 'Grade 9',
+                verified: '87% English & CS',
+                subjects: ['english', 'coding'],
+                initials: 'NG',
+                color: '#8B5CF6',
+                rating: 4.8,
+                sessions: 22,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Strong in written English grammar, comprehension, and foundational Python loops.'
+            },
+            {
+                name: 'Govardhan T',
+                grade: 'Grade 9',
+                verified: '74% Humanities',
+                subjects: ['hindi', 'social', 'kannada'],
+                initials: 'GT',
+                color: '#EC4899',
+                rating: 4.7,
+                sessions: 16,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Turns junior history timelines and civics chapters into simple visual summaries.'
+            },
+            {
+                name: 'Aryan Reddy',
+                grade: 'Grade 9',
+                verified: '81% Math & CS',
+                subjects: ['math', 'coding'],
+                initials: 'AR',
+                color: '#2563EB',
+                rating: 4.8,
+                sessions: 21,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Clear step-by-step help with fractions, mensuration, ratios, and coding basics.'
+            },
+            {
+                name: 'Nikhil Rao',
+                grade: 'Grade 9',
+                verified: '77% Kannada & SST',
+                subjects: ['kannada', 'social'],
+                initials: 'NR',
+                color: '#14B8A6',
+                rating: 4.8,
+                sessions: 18,
+                online: false,
+                prices: { quick: 65, concept: 120, full: 165 },
+                bio: 'Helps younger grades with Kannada sahitya, grammar sandhis, and Social Science.'
+            }
+        ];
+
+        let currentUser = null;
+        let authRole = 'Student';
+        let activeSubject = 'all';
+        let activeDashTab = 'overview';
+        let selectedTutorIndex = 4;
+        let selectedDurationKey = 'concept';
+        let noteFontSize = 13.5;
+        let selectedCircleIndex = 0;
+
+        const studyCircles = [
+            { id: 'ALG', title: 'Algebra Revision Circle', subject: 'Mathematics', grade: 'Grade 10 • CBSE', school: 'CBSE Syllabus', tutor: 'Rohan Deshmukh', tutorGrade: 'Grade 12', day: 'Monday', time: '6:30 PM – 7:00 PM', seats: 3, maxSeats: 5, color: '#6C5CE7', icon: 'x²' },
+            { id: 'PHY', title: 'Physics Numericals Circle', subject: 'Science', grade: 'Grade 9 • ICSE', school: 'ICSE Syllabus', tutor: 'Ananya Nair', tutorGrade: 'Grade 12', day: 'Tuesday', time: '5:30 PM – 6:00 PM', seats: 4, maxSeats: 5, color: '#00CEC9', icon: 'F=' },
+            { id: 'KAN', title: 'Kannada Grammar Circle', subject: 'Kannada', grade: 'Grade 8 • State Board', school: 'State Syllabus', tutor: 'Kavya Hegde', tutorGrade: 'Grade 10', day: 'Wednesday', time: '4:30 PM – 5:00 PM', seats: 2, maxSeats: 5, color: '#FDCB6E', icon: 'ಅ' }
+        ];
+
+        let bookedSessions = [
+            {
+                tutor: 'Kavya Hegde',
+                topic: 'Kannada Grammar — Sandhi & Samasa',
+                duration: '30 Min',
+                slot: 'Yesterday',
+                price: 129,
+                completed: true,
+                quizScore: '3/3'
+            }
+        ];
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function updateAuthGradeDropdown() {
+            const sel = document.getElementById('auth-grade');
+            const lbl = document.getElementById('auth-grade-label');
+            if (!sel) return;
+
+            const minGrade = authRole === 'Tutor' ? 9 : 1;
+            lbl.textContent = authRole === 'Tutor' ? 'Grade (9–12)' : 'Grade';
+
+            let optionsHtml = '';
+            for (let g = 12; g >= minGrade; g--) {
+                const selected = g === 10 ? ' selected' : '';
+                optionsHtml += `<option value="Grade ${g}"${selected}>Grade ${g}</option>`;
+            }
+            sel.innerHTML = optionsHtml;
+        }
+
+        function pickRole(role, el) {
+            authRole = role;
+            el.parentElement.querySelectorAll('.choice-tile').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            updateAuthGradeDropdown();
+        }
+
+        function canUserDrawOnWhiteboard() {
+            return Boolean(currentUser && currentUser.role === 'Tutor');
+        }
+
+        function syncWhiteboardPermissions() {
+            const canvas = document.getElementById('whiteboard');
+            const tools = document.getElementById('board-tools');
+            const badge = document.getElementById('board-lock-badge');
+            const roleBadge = document.getElementById('room-role-badge');
+            if (!canvas || !tools || !badge) return;
+
+            if (canUserDrawOnWhiteboard()) {
+                canvas.classList.add('tutor-active');
+                tools.classList.remove('locked');
+                badge.classList.add('unlocked');
+                badge.textContent = 'Drawing on';
+                if (roleBadge) roleBadge.textContent = 'Tutor';
+            } else {
+                canvas.classList.remove('tutor-active');
+                tools.classList.add('locked');
+                badge.classList.remove('unlocked');
+                badge.textContent = 'View only';
+                if (roleBadge) roleBadge.textContent = 'Student';
+            }
+        }
+
+        function switchRoomTab(tab) {
+            const isNotes = tab === 'notes';
+            document.getElementById('tab-btn-chat').classList.toggle('active', !isNotes);
+            document.getElementById('tab-btn-notes').classList.toggle('active', isNotes);
+            document.getElementById('room-chat-panel').style.display = isNotes ? 'none' : 'flex';
+            document.getElementById('room-notes-panel').classList.toggle('active', isNotes);
+            if (isNotes) renderClassroomNote();
+        }
+
+        function renderClassroomNote() {
+            const key = document.getElementById('classroom-note-select').value;
+            const note = accessibleNotesLibrary[key];
+            const box = document.getElementById('classroom-note-body');
+            if (!note || !box) return;
+            box.style.fontSize = noteFontSize + 'px';
+            box.innerHTML = `
+                <h4>${note.title}</h4>
+                <div style="font-size:0.75rem; color:var(--primary-light); margin-bottom:10px;">Shared by ${note.author}</div>
+                ${note.html}
+            `;
+        }
+
+        function adjustNoteFont(delta) {
+            noteFontSize = Math.min(18, Math.max(12, noteFontSize + delta));
+            const box = document.getElementById('classroom-note-body');
+            if (box) box.style.fontSize = noteFontSize + 'px';
+        }
+
+        function toggleNoteContrast() {
+            const box = document.getElementById('classroom-note-body');
+            const btn = document.getElementById('btn-contrast');
+            box.classList.toggle('high-contrast');
+            btn.classList.toggle('active');
+        }
+
+        function navigate(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const navBtn = document.getElementById('nav-' + page);
+            if (navBtn) navBtn.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (page === 'tutors') renderTutors();
+            if (page === 'circles') renderCircles();
+            if (page === 'dashboard') refreshDashboard();
+            if (page === 'classroom') {
+                syncWhiteboardPermissions();
+                renderClassroomNote();
+                setTimeout(initWhiteboard, 60);
+            }
+        }
+
+        function jumpSubject(sub) {
+            activeSubject = sub;
+            navigate('tutors');
+            document.querySelectorAll('#subject-filters .filter-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('onclick').includes("'" + sub + "'"));
+            });
+            updateContextualSponsor(sub);
+            renderTutors();
+        }
+
+        function runHeroSearch() {
+            const q = document.getElementById('hero-search-input').value.trim();
+            navigate('tutors');
+            document.getElementById('tutor-query').value = q;
+            renderTutors();
+        }
+
+        function setSubjectFilter(sub, btn) {
+            activeSubject = sub;
+            document.querySelectorAll('#subject-filters .filter-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            updateContextualSponsor(sub);
+            renderTutors();
+        }
+
+        function updateContextualSponsor(sub) {
+            const ad = contextualAds[sub] || contextualAds.all;
+            document.getElementById('sponsor-badge').textContent = ad.badge;
+            document.getElementById('sponsor-heading').textContent = ad.title;
+            document.getElementById('sponsor-copy').textContent = ad.copy;
+        }
+
+        function renderTutors() {
+            const grid = document.getElementById('tutors-grid');
+            const q = (document.getElementById('tutor-query')?.value || '').toLowerCase().trim();
+            const gradeFilter = document.getElementById('grade-filter')?.value || 'all';
+
+            const list = tutors.filter(t => {
+                const matchSub = activeSubject === 'all' || t.subjects.includes(activeSubject);
+                const matchGrade = gradeFilter === 'all' || t.grade === gradeFilter;
+                const matchText = !q ||
+                    t.name.toLowerCase().includes(q) ||
+                    t.bio.toLowerCase().includes(q) ||
+                    t.subjects.some(s => subjectNames[s].toLowerCase().includes(q));
+                return matchSub && matchGrade && matchText;
+            });
+
+            if (!list.length) {
+                grid.innerHTML = '<div class="content-box" style="grid-column:1/-1; text-align:center; color:var(--text-muted);">No matching tutors found. Try clearing filters.</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(t => {
+                const idx = tutors.indexOf(t);
+                return `
+                <div class="tutor-card">
+                    <div>
+                        <div class="tutor-header">
+                            <div class="tutor-person">
+                                <div class="tutor-avatar" style="background: linear-gradient(135deg, ${t.color}, ${t.color}AA);">
+                                    ${t.initials}
+                                    ${t.online ? '<span class="online-dot" title="Online now"></span>' : ''}
+                                </div>
+                                <div>
+                                    <div class="tutor-name">${t.name}</div>
+                                    <div class="badges-inline">
+                                        <span class="badge-grade">${t.grade}</span>
+                                        <span class="badge-verified">✓ ${t.verified}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rating-chip">★ ${t.rating} <span style="color:var(--text-muted); font-weight:500;">(${t.sessions})</span></div>
+                        </div>
+
+                        <div class="tutor-tags">
+                            ${t.subjects.map(s => `<span class="tag-item">${subjectNames[s]}</span>`).join('')}
+                        </div>
+
+                        <p class="tutor-bio">${t.bio}</p>
+                    </div>
+
+                    <div>
+                        <div class="tier-strip">
+                            <div class="tier-cell"><small>15m</small><strong>₹${t.prices.quick}</strong></div>
+                            <div class="tier-cell"><small>30m</small><strong>₹${t.prices.concept}</strong></div>
+                            <div class="tier-cell"><small>45m</small><strong>₹${t.prices.full}</strong></div>
+                        </div>
+                        <button class="btn btn-primary" style="width:100%;" onclick="startBooking(${idx})">Book</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCircles() {
+            const grid = document.getElementById('circle-list');
+            if (!grid) return;
+            grid.innerHTML = studyCircles.map((circle, index) => {
+                const remaining = circle.maxSeats - circle.seats;
+                const isFull = remaining === 0;
+                const percent = (circle.seats / circle.maxSeats) * 100;
+                return `
+                    <article class="circle-card">
+                        <div>
+                            <div class="circle-card-top">
+                                <div class="circle-icon" style="color:${circle.color}; border-color:${circle.color}55;">${circle.icon}</div>
+                                <span class="badge-grade">${circle.grade}</span>
+                            </div>
+                            <h3>${circle.title}</h3>
+                            <p class="circle-school">${circle.school}</p>
+                            <ul class="circle-meta-list">
+                                <li><span>Tutor</span><strong>${circle.tutor}<br><span style="color:var(--primary-light); font-size:0.69rem;">${circle.tutorGrade}</span></strong></li>
+                                <li><span>When</span><strong>${circle.day}<br>${circle.time}</strong></li>
+                                <li><span>Format</span><strong>Voice + Whiteboard</strong></li>
+                            </ul>
+                        </div>
+                        <div class="circle-card-bottom">
+                            <div class="seat-line"><span>${isFull ? 'Full' : `${remaining} ${remaining === 1 ? 'seat' : 'seats'} left`}</span><strong>${circle.seats}/${circle.maxSeats}</strong></div>
+                            <div class="seat-meter"><span style="width:${percent}%; background:linear-gradient(90deg, ${circle.color}, var(--secondary));"></span></div>
+                            <div class="circle-price-line"><small>30 min</small><strong>₹50 <small>+ ₹9</small></strong></div>
+                            <button class="btn ${isFull ? 'btn-outline' : 'btn-primary'}" style="width:100%;" ${isFull ? 'disabled' : ''} onclick="openCircleBooking(${index})">${isFull ? 'Full' : 'Join Circle'}</button>
+                        </div>
+                    </article>`;
+            }).join('');
+        }
+
+        function openCircleBooking(index) {
+            const circle = studyCircles[index];
+            if (!circle || circle.seats >= circle.maxSeats) { showToast('This circle is full'); return; }
+            if (!currentUser) quickDemoLogin();
+            selectedCircleIndex = index;
+            document.getElementById('circle-book-title').textContent = circle.title;
+            document.getElementById('circle-book-subtitle').textContent = `${circle.grade} • ${circle.day}, ${circle.time} • ${circle.tutor}`;
+            document.getElementById('circle-topic').value = circle.title.replace(' Circle', '');
+            document.getElementById('circle-window').value = `${circle.day} • ${circle.time}`;
+            document.getElementById('circle-seat-info').value = `1 seat (${circle.maxSeats - circle.seats} left)`;
+            openModal('circleBooking');
+        }
+
+        function confirmCircleBooking() {
+            const circle = studyCircles[selectedCircleIndex];
+            if (!circle || circle.seats >= circle.maxSeats) { closeModal('circleBooking'); showToast('Circle is full'); renderCircles(); return; }
+            const topic = document.getElementById('circle-topic').value.trim() || circle.title;
+            const windowChoice = document.getElementById('circle-window').value;
+            circle.seats += 1;
+            bookedSessions.unshift({
+                tutor: circle.tutor,
+                topic: `${topic} (Circle)`,
+                duration: '30 Min',
+                slot: windowChoice,
+                price: 59,
+                completed: false,
+                quizScore: 'Pending',
+                group: true
+            });
+            closeModal('circleBooking');
+            document.getElementById('room-heading').textContent = `${topic} • Study Circle`;
+            document.getElementById('room-tutor-label').textContent = `${circle.tutor} (${circle.tutorGrade})`;
+            renderCircles();
+            refreshDashboard();
+            showToast('Seat reserved');
+            navigate('dashboard');
+        }
+
+        function renderQuickDoubtDrawer() {
+            const onlineTutors = tutors.filter(t => t.online);
+            document.getElementById('qd-count-label').textContent = `● ${onlineTutors.length} Online`;
+            document.getElementById('qd-list').innerHTML = onlineTutors.map(t => {
+                const idx = tutors.indexOf(t);
+                return `
+                <div class="mini-tutor-row" style="margin-bottom:8px;">
+                    <div class="mini-tutor-left">
+                        <div class="avatar-box" style="width:34px; height:34px; font-size:0.76rem; background:${t.color};">${t.initials}</div>
+                        <div>
+                            <div style="font-size:0.84rem; font-weight:600;">${t.name} <span style="font-size:0.7rem; color:var(--primary-light);">(${t.grade})</span></div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">${t.subjects.slice(0,2).map(s=>subjectNames[s]).join(', ')}</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="toggleQuickDoubt(); startBooking(${idx}, 'quick')">₹${t.prices.quick}</button>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleQuickDoubt() {
+            renderQuickDoubtDrawer();
+            document.getElementById('qd-drawer').classList.toggle('active');
+        }
+
+        function openModal(id) { document.getElementById('modal-' + id).classList.add('active'); }
+        function closeModal(id) { document.getElementById('modal-' + id).classList.remove('active'); }
+
+        function quickDemoLogin() {
+            currentUser = {
+                parentName: 'Meera Rao',
+                firstName: 'Niles',
+                lastName: 'Kartik',
+                school: 'Delhi Public School (DPS), Bengaluru',
+                grade: 'Grade 10',
+                window: '4:00 PM – 8:00 PM',
+                role: 'Student',
+                initials: 'NK'
+            };
+            applyLoggedInUI();
+            syncWhiteboardPermissions();
+            closeModal('auth');
+            showToast('Signed in as Niles');
+            refreshDashboard();
+        }
+
+        function submitAuth() {
+            const parentName = document.getElementById('auth-parent').value.trim() || 'Parent';
+            const first = document.getElementById('auth-first').value.trim();
+            const last = document.getElementById('auth-last').value.trim();
+            const school = document.getElementById('auth-school').value;
+            const grade = document.getElementById('auth-grade').value;
+            const win = document.getElementById('auth-phone').value;
+            const ageOk = document.getElementById('auth-age-confirm')?.checked;
+            if (!ageOk) { showToast('Please confirm 18+ parent / guardian'); return; }
+            if (!first || !last) { showToast('Enter first and last name'); return; }
+
+            currentUser = {
+                parentName,
+                firstName: first,
+                lastName: last,
+                school,
+                grade,
+                window: win,
+                role: authRole,
+                initials: (first[0] + last[0]).toUpperCase()
+            };
+            applyLoggedInUI();
+            syncWhiteboardPermissions();
+            closeModal('auth');
+            showToast(`Signed in as ${first}`);
+            navigate('dashboard');
+        }
+
+        function applyLoggedInUI() {
+            document.getElementById('btn-signin').style.display = 'none';
+            const pill = document.getElementById('user-pill');
+            pill.style.display = 'flex';
+            document.getElementById('pill-avatar').textContent = currentUser.initials;
+            document.getElementById('pill-name').textContent = currentUser.firstName;
+            document.getElementById('room-student-label').textContent = currentUser.firstName;
+        }
+
+        function signOutUser() {
+            currentUser = null;
+            document.getElementById('btn-signin').style.display = '';
+            document.getElementById('user-pill').style.display = 'none';
+            syncWhiteboardPermissions();
+            refreshDashboard();
+            showToast('Signed out');
+            navigate('home');
+        }
+
+        function startBooking(tutorIdx, forcedDuration = 'concept') {
+            if (!currentUser) {
+                quickDemoLogin();
+            }
+            selectedTutorIndex = tutorIdx;
+            selectedDurationKey = forcedDuration;
+            const t = tutors[tutorIdx];
+
+            document.getElementById('book-tutor-subtitle').textContent = `${t.name} • ${t.grade}`;
+            document.getElementById('price-quick').textContent = '₹' + t.prices.quick;
+            document.getElementById('price-concept').textContent = '₹' + t.prices.concept;
+            document.getElementById('price-full').textContent = '₹' + t.prices.full;
+
+            const tiles = document.querySelectorAll('#duration-tiles .choice-tile');
+            const order = ['quick', 'concept', 'full'];
+            tiles.forEach((tile, idx) => tile.classList.toggle('selected', order[idx] === forcedDuration));
+
+            document.getElementById('book-total').textContent = '₹' + (t.prices[forcedDuration] + 9);
+            document.getElementById('book-date').valueAsDate = new Date();
+            document.getElementById('book-topic').value = '';
+            openModal('booking');
+        }
+
+        function selectDuration(key, el) {
+            selectedDurationKey = key;
+            document.querySelectorAll('#duration-tiles .choice-tile').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            const t = tutors[selectedTutorIndex];
+            document.getElementById('book-total').textContent = '₹' + (t.prices[key] + 9);
+        }
+
+        function confirmBooking() {
+            const topic = document.getElementById('book-topic').value.trim() || 'Doubt Session';
+            const slot = document.getElementById('book-slot').value;
+            const t = tutors[selectedTutorIndex];
+            const labels = {
+                quick: '15 Min',
+                concept: '30 Min',
+                full: '45 Min'
+            };
+            const price = t.prices[selectedDurationKey] + 9;
+
+            bookedSessions.unshift({
+                tutor: t.name,
+                topic,
+                duration: labels[selectedDurationKey],
+                slot,
+                price,
+                completed: false,
+                quizScore: 'Pending'
+            });
+
+            closeModal('booking');
+            document.getElementById('room-heading').textContent = `${topic} • ${labels[selectedDurationKey]}`;
+            document.getElementById('room-tutor-label').textContent = `${t.name} (${t.grade})`;
+            showToast(`Booked with ${t.name}`);
+            navigate('dashboard');
+        }
+
+        function submitTutorApplication() {
+            const name = document.getElementById('apply-name').value.trim();
+            const score = Number(document.getElementById('apply-score').value);
+            const ageOk = document.getElementById('apply-age-confirm')?.checked;
+            if (!ageOk) { showToast('Please confirm 18+ parent / guardian'); return; }
+            if (!name) { showToast('Enter your name'); return; }
+            if (score < 70) { showToast('Minimum 70% required'); return; }
+            closeModal('tutorApply');
+            showToast('Tutor profile submitted');
+        }
+
+        function setDashTab(tab, btn) {
+            activeDashTab = tab;
+            document.querySelectorAll('#dash-nav button').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            refreshDashboard();
+        }
+
+        function refreshDashboard() {
+            const out = document.getElementById('dash-logged-out');
+            const inn = document.getElementById('dash-logged-in');
+            if (!currentUser) {
+                out.style.display = 'block';
+                inn.style.display = 'none';
+                return;
+            }
+            out.style.display = 'none';
+            inn.style.display = 'block';
+
+            document.getElementById('dash-avatar').textContent = currentUser.initials;
+            document.getElementById('dash-fullname').textContent = currentUser.firstName + ' ' + currentUser.lastName;
+            document.getElementById('dash-subinfo').textContent = `${currentUser.grade} • ${currentUser.role}`;
+
+            const totalSpent = bookedSessions.reduce((acc, s) => acc + s.price, 0);
+            document.getElementById('kpi-sessions').textContent = bookedSessions.length;
+            document.getElementById('kpi-spent').textContent = '₹' + totalSpent;
+
+            const panel = document.getElementById('dash-panel-content');
+            if (activeDashTab === 'overview') {
+                panel.innerHTML = `
+                    <div class="content-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                            <h3 style="margin:0;">Sessions</h3>
+                            <button class="btn btn-primary btn-sm" onclick="navigate('tutors')">+ Book</button>
+                        </div>
+                        ${bookedSessions.map(s => `
+                            <div class="session-item">
+                                <div class="session-meta">
+                                    <h4>${s.topic} <span class="badge-grade" style="margin-left:6px;">${s.duration}</span></h4>
+                                    <p>${s.tutor} • ${s.slot} • ₹${s.price}</p>
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    ${s.completed
+                                        ? `<span class="badge-verified">Quiz: ${s.quizScore}</span>`
+                                        : `<button class="btn btn-success btn-sm" onclick="navigate('classroom')">Join →</button>`
+                                    }
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            } else if (activeDashTab === 'recordings') {
+                panel.innerHTML = `
+                    <div class="content-box">
+                        <h3>Past Recordings</h3>
+                        <div class="session-item">
+                            <div class="session-meta">
+                                <h4>Kannada Grammar — Sandhi & Samasa</h4>
+                                <p>Kavya Hegde • 30 min • Yesterday</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm" onclick="navigate('classroom'); switchRoomTab('notes');">View Notes</button>
+                        </div>
+                    </div>`;
+            } else if (activeDashTab === 'quizzes') {
+                panel.innerHTML = `
+                    <div class="content-box">
+                        <h3>Quiz Scores</h3>
+                        ${bookedSessions.map(s => `
+                            <div class="session-item">
+                                <div class="session-meta">
+                                    <h4>${s.topic}</h4>
+                                    <p>${s.tutor}</p>
+                                </div>
+                                <span class="badge-verified">${s.quizScore}</span>
+                            </div>
+                        `).join('')}
+                    </div>`;
+            } else if (activeDashTab === 'parent') {
+                panel.innerHTML = `
+                    <div class="content-box">
+                        <h3>Account & Reviews</h3>
+                        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:14px;">
+                            Parent: <strong>${currentUser.parentName || 'Meera Rao'}</strong> • School: <strong>${currentUser.school}</strong> • Hours: <strong>${currentUser.window || '4:00 PM – 8:00 PM'}</strong>
+                        </p>
+                        <div class="session-item" style="margin-bottom:0;">
+                            <div class="session-meta">
+                                <h4>Kannada Grammar — Kavya Hegde</h4>
+                                <p>Completed yesterday</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="showToast('Review submitted')">Leave Review</button>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function endSessionAndOpenQuiz() {
+            const micEl = document.getElementById('tutor-mic-status');
+            if (micEl) {
+                micEl.textContent = '● Offline';
+                micEl.style.color = 'var(--amber)';
+            }
+            openModal('quizModal');
+        }
+
+        function submitQuiz() {
+            const s1 = Number(document.getElementById('q1').value);
+            const s2 = Number(document.getElementById('q2').value);
+            const s3 = Number(document.getElementById('q3').value);
+            const score = s1 + s2 + s3;
+            if (bookedSessions.length) {
+                bookedSessions[0].completed = true;
+                bookedSessions[0].quizScore = `${score}/3`;
+            }
+            closeModal('quizModal');
+            showToast(`Score: ${score}/3`);
+            navigate('dashboard');
+        }
+
+        let boardReady = false;
+        let drawing = false;
+        let penColor = '#A29BFE';
+        let handRaised = false;
+
+        function pinQuestionPhoto() {
+            const canvas = document.getElementById('whiteboard');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#191C32';
+            ctx.strokeStyle = '#00CEC9';
+            ctx.lineWidth = 1.6;
+            ctx.fillRect(420, 22, 316, 98);
+            ctx.strokeRect(420, 22, 316, 98);
+
+            ctx.fillStyle = '#00CEC9';
+            ctx.font = '700 12px Inter, sans-serif';
+            ctx.fillText('📌 QUESTION', 432, 44);
+
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '600 14px Inter, sans-serif';
+            ctx.fillText('Ex 4.2 Q3: Find two numbers whose', 432, 70);
+            ctx.fillText('sum is 27 and product is 182.', 432, 92);
+            showToast('Pinned to board');
+        }
+
+        function raiseHandInRoom() {
+            handRaised = !handRaised;
+            const btn = document.getElementById('btn-raise-hand');
+            if (btn) {
+                btn.textContent = handRaised ? '✋ Hand Raised' : '✋ Raise Hand';
+            }
+        }
+
+        function initWhiteboard() {
+            const canvas = document.getElementById('whiteboard');
+            if (!canvas || boardReady) return;
+            boardReady = true;
+            const ctx = canvas.getContext('2d');
+            drawSampleProblem();
+            syncWhiteboardPermissions();
+
+            const getPos = e => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            };
+
+            const start = e => {
+                if (!canUserDrawOnWhiteboard()) return;
+                drawing = true;
+                const p = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+            };
+            const move = e => {
+                if (!drawing || !canUserDrawOnWhiteboard()) return;
+                e.preventDefault();
+                const p = getPos(e);
+                ctx.lineTo(p.x, p.y);
+                ctx.strokeStyle = penColor;
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            };
+            const stop = () => { drawing = false; };
+
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', stop);
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', move, { passive: false });
+            window.addEventListener('touchend', stop);
+        }
+
+        function setPen(color, btn) {
+            if (!canUserDrawOnWhiteboard()) return;
+            penColor = color;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function clearBoard() {
+            if (!canUserDrawOnWhiteboard()) return;
+            const canvas = document.getElementById('whiteboard');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawSampleProblem() {
+            const canvas = document.getElementById('whiteboard');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 32) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 32) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            ctx.fillStyle = '#A29BFE';
+            ctx.font = '600 20px Space Grotesk, sans-serif';
+            ctx.fillText('Solve  x² − 7x + 12 = 0', 36, 56);
+
+            ctx.fillStyle = '#00CEC9';
+            ctx.font = '500 17px Inter, sans-serif';
+            ctx.fillText('Step 1: D = b² − 4ac = (−7)² − 4(1)(12) = 49 − 48 = 1', 36, 108);
+            ctx.fillText('Step 2: x(x − 3) − 4(x − 3) = 0', 36, 150);
+
+            ctx.fillStyle = '#FDCB6E';
+            ctx.font = '600 18px Inter, sans-serif';
+            ctx.fillText('x = 3   or   x = 4', 36, 200);
+        }
+
+        const censoredWordsRegex = /\b(fuck|fucking|fck|shit|bullshit|bitch|asshole|bastard|dick|pussy|crap|wtf|stfu|idiot|stupid|dumb|moron|loser|shut up|chutiya|madarchod|bhenchod|bc|mc|bsdk|sala|saala|hell|damn)\b/i;
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function appendSystemReport(text) {
+            const feed = document.getElementById('chat-feed');
+            const div = document.createElement('div');
+            div.className = 'chat-bubble';
+            div.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+            div.style.background = 'rgba(239, 68, 68, 0.08)';
+            div.innerHTML = `<strong style="color:#F87171;">Not delivered</strong>${text}`;
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-msg');
+            const raw = input.value.trim();
+            if (!raw) return;
+
+            if (/\d{7,}|@|whatsapp|gpay|phonepe|paytm|upi|instagram|insta|snapchat|telegram|meet\.google|zoom\.us/i.test(raw)) {
+                appendSystemReport("Phone numbers, handles, and external links aren't allowed.");
+                input.value = '';
+                return;
+            }
+
+            if (censoredWordsRegex.test(raw)) {
+                appendSystemReport('Message blocked and reported.');
+                input.value = '';
+                return;
+            }
+
+            const feed = document.getElementById('chat-feed');
+            const div = document.createElement('div');
+            div.className = 'chat-bubble';
+            const sender = currentUser ? escapeHtml(currentUser.firstName) : 'You';
+            div.innerHTML = `<strong>${sender}</strong>${escapeHtml(raw)}`;
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+            input.value = '';
+        }
+
+        document.querySelectorAll('.modal-backdrop').forEach(m => {
+            m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+        });
+
+        updateAuthGradeDropdown();
+        renderTutors();
+        renderCircles();
+        renderClassroomNote();
+        syncWhiteboardPermissions();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d71917fe3b8e4d',t:'MTc5Nzg1ODMyMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d71917fe3b8e4d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
